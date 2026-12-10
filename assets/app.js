@@ -558,7 +558,7 @@
       idx < m.steps.length - 1 ? h('a', { class: 'btn', href: '#/m/' + m.id + '/' + (idx + 1) }, 'Weiter →') : h('a', { class: 'btn', href: '#/postfach' }, 'Fertig ✓')));
   }
 
-  var INTERACTIVE = { quiz: 1, sort: 1, calc: 1, reflect: 1 };
+  var INTERACTIVE = { quiz: 1, sort: 1, calc: 1, reflect: 1, write: 1 };
   var RENDER = {
     mail: function (s, box) {
       if (s.review) add(box, h('div', { class: 'review' }, h('div', { class: 'small muted' }, s.review.head), h('div', null, h('strong', null, s.review.name), ' ', h('span', { class: 'stars', 'aria-label': s.review.stars + ' von 5 Sternen' }, '★★★★★'.slice(0, s.review.stars), h('span', null, '★★★★★'.slice(s.review.stars))), ' ', h('span', { class: 'small muted' }, s.review.when)), h('p', { style: 'margin:.4em 0 0' }, s.review.text)));
@@ -672,6 +672,36 @@
       }
       show();
     },
+    // Formulieraufgabe: erst eigene Antwort tippen, dann Musterlösung aufdecken und sich selbst einschätzen (sinngemäß richtig reicht).
+    // s.ctx: Situation, s.tasks: [{ q, ph, ml: Text oder Liste, pruef: Liste von Prüfpunkten }]
+    write: function (s, box, done, key) {
+      var p0 = prog(), saved = (p0.notes[key] && typeof p0.notes[key] === 'object') ? p0.notes[key] : {}, rated = {}, right = 0, res = h('div', { role: 'status', 'aria-live': 'polite' });
+      if (s.ctx) add(box, h('div', { class: 'note' }, paras(s.ctx)));
+      s.tasks.forEach(function (t, ti) {
+        var ta = h('textarea', { class: 'wr', 'aria-label': 'Deine Antwort zu Aufgabe ' + (ti + 1), placeholder: t.ph || 'Deine Antwort …' }), sol = h('div'), fb = h('div', { 'aria-live': 'polite' });
+        ta.value = saved[ti] || '';
+        var btn = h('button', { class: 'btn', type: 'button', disabled: ta.value.trim().length < 8 ? true : null, onclick: show }, 'Musterlösung zeigen');
+        ta.addEventListener('input', function () { var q = prog(); var o = (q.notes[key] && typeof q.notes[key] === 'object') ? q.notes[key] : {}; o[ti] = ta.value; q.notes[key] = o; LS.set(pkey(), q); btn.disabled = ta.value.trim().length < 8 ? true : null; });
+        function show() {
+          btn.style.display = 'none'; sol.textContent = '';
+          add(sol, h('div', { class: 'why ml' }, h('strong', null, 'Musterlösung: '), Array.isArray(t.ml) ? ul(t.ml.map(rich)) : rich(t.ml),
+            t.pruef ? h('div', { class: 'small', style: 'margin-top:8px' }, h('b', null, 'Darauf kommt es an: '), t.pruef.join(' · ')) : null,
+            h('p', { class: 'small muted', style: 'margin:8px 0 0' }, 'Deine Antwort muss nicht wörtlich gleich sein. Wenn sie sinngemäß passt, ist sie richtig.')));
+          if (rated[ti] !== undefined) return;
+          var b1, b2;
+          add(sol, h('div', { class: 'row selfrate' }, h('span', { class: 'small' }, 'Passt deine Antwort sinngemäß?'),
+            b1 = h('button', { class: 'btn sec', type: 'button', onclick: function () { rate(1); } }, '✓ Ja, passt'),
+            b2 = h('button', { class: 'btn ghost', type: 'button', onclick: function () { rate(0); } }, 'Noch nicht')));
+          function rate(v) {
+            rated[ti] = v; right += v; b1.disabled = b2.disabled = true; (v ? b1 : b2).classList.add('on');
+            fb.textContent = ''; add(fb, h('div', { class: 'fb ' + (v ? 'ok' : 'bad') }, v ? 'Prima!' : 'Kein Problem: Überarbeite deine Antwort oben mit Hilfe der Musterlösung.'));
+            if (Object.keys(rated).length === s.tasks.length) { done(right, s.tasks.length); add(res, result(right, s.tasks.length, function () { go(); })); }
+          }
+        }
+        add(box, h('div', { class: 'q' }, h('p', null, (s.tasks.length > 1 ? (ti + 1) + '. ' : ''), rich(t.q)), ta, h('div', { style: 'margin-top:8px' }, btn), sol, fb));
+      });
+      add(box, [h('p', { class: 'small muted' }, 'Deine Antworten werden nicht gesendet. Sie bleiben nur in diesem Browser.'), res]);
+    },
     reflect: function (s, box, done, key) {
       var p = prog(), ta = h('textarea', { 'aria-label': s.title || 'Deine Antwort', placeholder: s.ph || '' }), saved = h('span', { class: 'small muted', role: 'status' });
       ta.value = p.notes[key] || '';
@@ -696,7 +726,7 @@
       add(el, h('div', { class: 'tip' }, h('b', null, 'Tipp 1: '), o.tip ? rich(o.tip) : 'Ein Teil der falschen Antworten ist jetzt ausgegraut.'));
     }
     if (st.tips >= 2 && hs) add(el, h('details', { class: 'tip', open: 'open' }, h('summary', null, h('b', null, 'Tipp 2: '), 'Nachschlagen – ' + hs.title),
-      h('div', { class: 'tip-b' }, (hs.items || []).map(function (it) { return h('div', { class: 'tip-i' }, h('b', null, it.h + ': '), h('span', { html: Array.isArray(it.p) ? it.p.join(' ') : (it.p || '') }), it.ex ? h('em', null, ' ' + it.ex) : null); }))));
+      h('div', { class: 'tip-b' }, (hs.items || []).map(function (it) { return h('div', { class: 'tip-i' }, h('b', null, it.h + ': '), h('span', { html: Array.isArray(it.p) ? it.p.map(function (x) { return Array.isArray(x) ? x.join(' · ') : x; }).join(' ') : (it.p || '') }), it.ex ? h('em', null, ' ' + it.ex) : null); }))));
     if (!st.over && st.tips < max) add(el, h('button', { type: 'button', class: 'btn ghost tipbtn', onclick: function () { st.tips++; repaint(); } }, '💡 ', st.tips ? 'Noch einen Tipp' : 'Tipp anzeigen', ' (' + (st.tips + 1) + ' von ' + max + ')'));
   }
   function attachment(a) {
@@ -1194,10 +1224,10 @@
     bundle.modules.forEach(function (m) {
       if (locked(m)) return;
       m.steps.forEach(function (s, i) {
-        if (s.t !== 'quiz' && s.t !== 'sort' && s.t !== 'calc') return;
+        if (s.t !== 'quiz' && s.t !== 'sort' && s.t !== 'calc' && s.t !== 'write') return;
         var d = p.done[m.id + ':' + i];
-        rows.push(h('a', { class: 'lrow', href: '#/m/' + m.id + '/' + i }, h('span', { class: 'lrow-i' }, icon(s.t === 'calc' ? 'chart' : s.t === 'sort' ? 'cards' : 'check')),
-          h('span', { class: 'lrow-t' }, h('b', null, s.title), h('span', null, (s.t === 'quiz' ? 'Quiz' : s.t === 'sort' ? 'Kartenspiel' : 'Rechnen') + ' · ' + m.title)),
+        rows.push(h('a', { class: 'lrow', href: '#/m/' + m.id + '/' + i }, h('span', { class: 'lrow-i' }, icon(s.t === 'calc' ? 'chart' : s.t === 'sort' ? 'cards' : s.t === 'write' ? 'chat' : 'check')),
+          h('span', { class: 'lrow-t' }, h('b', null, s.title), h('span', null, (s.t === 'quiz' ? 'Quiz' : s.t === 'sort' ? 'Kartenspiel' : s.t === 'write' ? 'Formulieren' : 'Rechnen') + ' · ' + m.title)),
           d ? h('span', { class: 'pill ' + (d.max && d.pts >= d.max ? 'g' : 'o') }, d.max ? String(d.pts).replace('.', ',') + ' / ' + d.max : 'geübt') : h('span', { class: 'pill n' }, 'offen')));
       });
     });
