@@ -506,3 +506,10 @@ details.tip summary{cursor:pointer;min-height:32px} .tip-b{margin-top:8px;displa
 .tip-i{font-size:.92rem;line-height:1.4} .tip-i em{color:var(--muted)}
 details.talk summary{background:var(--tint);border-radius:11px}
 .ls-i{font-size:1.3rem}
+/* Formulieraufgaben (write) */
+textarea.wr{min-height:96px}
+.selfrate{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.selfrate .btn{min-height:44px;padding:8px 16px}
+.selfrate .btn.on{box-shadow:0 0 0 3px var(--orange)}
+.why.ml ul{margin:.4em 0 0}
+.selfrate .btn.on{opacity:1}
