@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1F3A5F">
+<title>LindnerNet – Der gesperrte Kundenordner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F3A5F'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='%23E8833A'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.er-top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:5}
+.er-top img{height:30px;display:block}
+.er-top span{margin-left:auto;font-size:.85rem;color:#dfe7f1}
+.er-locks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 16px}
+.er-lock{background:var(--card);border-radius:12px;box-shadow:var(--shadow);text-align:center;padding:10px 4px;border:2px solid transparent}
+.er-lock .i{font-size:1.4rem;line-height:1}
+.er-lock b{display:block;font-size:1.3rem;color:var(--navy);min-height:1.5em;letter-spacing:.05em}
+.er-lock small{color:var(--muted);font-size:.72rem}
+.er-lock.on{border-color:var(--orange)}
+.er-lock.done{background:var(--ok-bg)}
+.er-mail .head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;font-size:.9rem;color:var(--muted)}
+.er-mail .head b{color:var(--ink)}
+.er-tab{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.96rem}
+.er-tab th,.er-tab td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+.er-tab th{background:var(--tint);color:var(--navy);font-size:.85rem}
+.er-tab td.nw{white-space:nowrap}
+.er-legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.er-legend span{background:var(--warm);border-radius:99px;padding:5px 12px;font-size:.9rem}
+.er-legend b{color:var(--orange-d);margin-right:4px}
+.er-quote{margin:8px 0 14px;padding:12px 14px;background:var(--tint);border-left:4px solid var(--navy);border-radius:8px;font-style:italic}
+.er-input{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.er-input input{flex:1 1 160px;min-width:0;width:100%;min-height:54px;font:inherit;font-size:1.35rem;letter-spacing:.15em;padding:10px 14px;border:2px solid var(--line);border-radius:12px;text-align:center}
+.er-tipps{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.er-tipp{background:var(--warm);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:.95rem}
+.er-sol{border:2px solid var(--ok)}
+.er-sol h3{color:var(--ok)}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+details.er-old{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;margin-bottom:8px}
+details.er-old summary{cursor:pointer;font-weight:600;color:var(--navy)}
+.er-final{background:linear-gradient(135deg,var(--navy),#2c5183);color:#fff}
+.er-final h2,.er-final b{color:#fff} .er-final p{color:#e6edf6}
+</style>
+</head>
+<body>
+<header class="er-top"><img src="../assets/logo_weiss.png" alt="Lindner Bürowelt"><span>Kundenservice · Escape Room</span></header>
+<main class="wrap" id="app"><p>Wird geladen …</p></main>
+<footer class="foot"><p>LindnerNet – Lernfeld 7. Alle Personen und Firmen sind frei erfunden.</p><p><a href="#" id="reset">Von vorn beginnen</a></p></footer>
+<noscript><p style="padding:1rem">Bitte JavaScript aktivieren.</p></noscript>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'lb7_escape1';
+  var app = document.getElementById('app');
+  var D, stages = [], sols = [], letters = [], fin = null, tipShown = {}, wrong = 0;
+  var te = new TextEncoder();
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function open(box, code) {
+    return crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.salt), iterations: D.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    }).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, k, b64(box.ct)); })
+      .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+  }
+  function normDigits(s) { return String(s).replace(/\D/g, ''); }
+  function normEuro(s) {
+    s = String(s).replace(/[^0-9.,]/g, '');
+    var m = s.match(/^(.*)[.,](\d{1,2})$/), ganz, cent;
+    if (m) { ganz = m[1].replace(/\D/g, ''); cent = (m[2] + '0').slice(0, 2); }
+    else { ganz = s.replace(/\D/g, ''); cent = '00'; }
+    return (ganz.replace(/^0+/, '') || '0') + cent;
+  }
+  function norm(st, v) { return st.euro ? normEuro(v) : normDigits(v); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { codes: [] }; } catch (e) { return { codes: [] }; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var state = load();
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function locksHtml() {
+    var h = '<div class="er-locks">';
+    for (var i = 0; i < D.n; i++) {
+      var done = i < letters.length, on = i === letters.length;
+      h += '<div class="er-lock' + (done ? ' done' : '') + (on ? ' on' : '') + '"><div class="i">' + (done ? '🔓' : '🔒') + '</div><b>' + (done ? letters[i] : '') + '</b><small>Schloss ' + (i + 1) + '</small></div>';
+    }
+    return h + '</div>';
+  }
+  function mailHtml(openMail) {
+    var m = D.intro.mail;
+    return '<details class="card er-mail"' + (openMail ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;color:var(--navy)">✉️ ' + esc(m.betreff) + '</summary><div class="head" style="margin-top:10px">Von: <b>' + esc(m.von) + '</b><br>' + esc(m.zeit) + '</div>' + m.text + '</details>';
+  }
+  function oldSolsHtml(upto) {
+    var h = '';
+    for (var i = 0; i < upto; i++) h += '<details class="er-old"><summary>✅ ' + esc(stages[i].titel) + ' – Lösung</summary><div style="margin-top:8px">' + sols[i] + '</div></details>';
+    return h;
+  }
+  function render(justSolved) {
+    var k = letters.length, h = '';
+    h += '<div class="hero"><span class="tag">Escape Room</span><h1>Der gesperrte Kundenordner</h1><p>Öffnet alle fünf Schlösser, bevor Herr Keller um 09:30 Uhr anruft.</p></div>';
+    h += locksHtml();
+    h += mailHtml(k === 0 && !justSolved);
+    if (justSolved) {
+      var i = k - 1;
+      h += oldSolsHtml(i);
+      h += '<section class="card er-sol" id="sol"><h3>🔓 Schloss ' + (i + 1) + ' ist offen – Buchstabe <span style="color:var(--orange-d)">' + letters[i] + '</span></h3>' +
+        '<p class="msg ok" style="margin:0 0 12px">Vergleicht mit eurem Laufzettel und verbessert ihn mit einem anderen Stift.</p>' + sols[i] +
+        '<button class="btn" id="next">' + (k < D.n ? 'Weiter zu Schloss ' + (k + 1) : 'Weiter zum Passwort') + '</button></section>';
+      app.innerHTML = h;
+      document.getElementById('next').onclick = function () { render(false); window.scrollTo(0, 0); };
+      document.getElementById('sol').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    h += oldSolsHtml(k);
+    if (fin) {
+      h += '<section class="card er-final"><h2>🎉 Ordner geöffnet</h2>' + fin + '</section>';
+      app.innerHTML = h; return;
+    }
+    if (k < D.n) {
+      var st = stages[k];
+      h += '<section class="card" id="stage"><p class="small muted" style="margin:0 0 4px">Thema: ' + esc(st.thema) + '</p><h2>' + esc(st.titel) + '</h2>' + st.html +
+        '<form class="er-input" id="f"><input id="c" inputmode="' + (st.euro ? 'decimal' : 'numeric') + '" autocomplete="off" placeholder="' + (st.euro ? 'Betrag in €' : 'Code') + '" aria-label="Code eingeben"><button class="btn">Öffnen</button></form>' +
+        '<div id="m"></div><div class="er-tipps"><button class="btn sec" id="t1" type="button">💡 Tipp 1</button><button class="btn sec" id="t2" type="button">💡 Tipp 2</button></div><div id="tt"></div></section>';
+    } else {
+      h += '<section class="card" id="stage"><h2>Das Passwort</h2><p>Ihr habt alle Buchstaben. Tippt das Passwort ein, um den Kundenordner zu öffnen.</p>' +
+        '<form class="er-input" id="f"><input id="c" autocomplete="off" autocapitalize="characters" placeholder="Passwort" aria-label="Passwort"><button class="btn">Öffnen</button></form><div id="m"></div></section>';
+    }
+    app.innerHTML = h;
+    var f = document.getElementById('f'), inp = document.getElementById('c'), m = document.getElementById('m');
+    function tip(n) {
+      tipShown[k] = Math.max(tipShown[k] || 0, n);
+      var t = '';
+      for (var j = 0; j < tipShown[k]; j++) t += '<div class="er-tipp"><b>Tipp ' + (j + 1) + ':</b> ' + esc(stages[k].tipps[j]) + '</div>';
+      document.getElementById('tt').innerHTML = t;
+    }
+    if (k < D.n) {
+      document.getElementById('t1').onclick = function () { tip(1); };
+      document.getElementById('t2').onclick = function () { tip(2); };
+      if (tipShown[k]) tip(tipShown[k]);
+    }
+    f.onsubmit = function (e) {
+      e.preventDefault();
+      var v = inp.value.trim(); if (!v) return;
+      var btn = f.querySelector('button'); btn.disabled = true; m.innerHTML = '<p class="msg">Prüfe …</p>';
+      if (k < D.n) {
+        var st = stages[k], code = norm(st, v);
+        if (st.len && code.length !== st.len) { btn.disabled = false; return fail('Der Code hat ' + st.len + ' Ziffern.'); }
+        open(D.boxes[k], code).then(function (r) {
+          state.codes[k] = code; save(); apply(k, r); wrong = 0; render(true);
+        }, function () { btn.disabled = false; wrong++; fail(wrong >= 2 ? 'Noch nicht richtig. Nehmt einen Tipp oder prüft jede Zuordnung einzeln.' : 'Das Schloss bleibt zu. Prüft eure Lösung noch einmal.'); });
+      } else {
+        var pw = v.toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
+        open(D.fin, pw).then(function (r) { state.pw = pw; save(); fin = r.html; render(false); window.scrollTo(0, 0); },
+          function () { btn.disabled = false; fail('Falsches Passwort. Schaut auf eure Buchstaben oben – in der Reihenfolge der Schlösser.'); });
+      }
+      function fail(t) { m.innerHTML = '<p class="msg bad">' + esc(t) + '</p>'; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.select(); }
+    };
+  }
+  function apply(k, r) { sols[k] = r.loesung; letters[k] = r.letter; if (r.next) stages[k + 1] = r.next; }
+
+  document.getElementById('reset').onclick = function (e) {
+    e.preventDefault();
+    try { localStorage.removeItem(KEY); } catch (x) {}
+    location.reload();
+  };
+  if (!window.crypto || !crypto.subtle) { app.innerHTML = '<p class="msg bad">Dieser Browser kann die Seite nicht öffnen. Bitte einen aktuellen Browser und die Adresse mit https nutzen.</p>'; return; }
+  fetch('data.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    D = d; stages[0] = d.first;
+    // gespeicherten Fortschritt wiederherstellen
+    var chain = Promise.resolve(), ok = true;
+    (state.codes || []).forEach(function (c, i) {
+      chain = chain.then(function () { if (!ok) return; return open(D.boxes[i], c).then(function (r) { apply(i, r); }, function () { ok = false; state.codes = state.codes.slice(0, i); }); });
+    });
+    chain.then(function () {
+      if (ok && state.pw && letters.length === D.n) return open(D.fin, state.pw).then(function (r) { fin = r.html; }, function () {});
+    }).then(function () { render(false); });
+  }).catch(function () { app.innerHTML = '<p class="msg bad">Die Seite konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</p>'; });
+})();
+</script>
+</body>
+</html>
