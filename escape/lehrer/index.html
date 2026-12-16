@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Escape Room – Lehreransicht</title>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+.top2{background:var(--navy);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.top2 img{height:28px}
+table.t{width:100%;border-collapse:collapse;font-size:.95rem}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+table.t th{background:var(--tint);color:var(--navy)}
+table.t tr.first td{background:var(--warm);font-weight:700}
+.f{display:flex;gap:8px;flex-wrap:wrap}
+.f input{flex:1 1 160px;min-height:48px;font:inherit;padding:8px 12px;border:2px solid var(--line);border-radius:12px}
+.f input#code{text-transform:uppercase;letter-spacing:.08em;font-family:ui-monospace,Menlo,monospace}
+.x{background:none;border:0;color:var(--bad);font-size:1.1rem}
+details{margin:6px 0} summary{cursor:pointer;font-weight:700;color:var(--navy)}
+ol li{margin:4px 0}
+</style>
+</head>
+<body>
+<header class="top2"><img src="../../assets/logo_weiss.png" alt=""><b>Escape Room „Der gesperrte Kundenordner“ – Lehreransicht</b></header>
+<main class="wrap">
+<section class="card">
+<h2>🏆 Rangliste</h2>
+<p class="small muted">Teamname und Ergebniscode vom Zielbildschirm eintragen. Der Code enthält Punkte und Zeit und passt nur zum richtigen Teamnamen (schützt vor ausgedachten Punkten). Die Liste bleibt nur auf diesem Gerät.</p>
+<form class="f" id="f"><input id="team" placeholder="Teamname (wie auf dem Handy)" autocomplete="off"><input id="code" placeholder="Code z. B. ABC-DEF-GH" autocomplete="off"><button class="btn">Eintragen</button></form>
+<div id="m"></div>
+<div id="list" style="margin-top:14px"></div>
+</section>
+<section class="card">
+<h2>Ablauf und Punkte</h2>
+<ul class="clean">
+<li>Start: Teamname, 35-Minuten-Countdown („Herr Keller ruft um 09:30 an“).</li>
+<li><b>5 Schlösser</b>: 1 Fragearten, 2 Aktives Zuhören, 3 4-Ohren-Modell (Kommunikationsquadrat), 4 Kaufmotive/Interessen (Karten schieben oder antippen), 5 Tresor mit Drehrädern (Angebotspreis). Lösungen und Codes: Lösung 01b und Kurzskizze.</li>
+<li>Bei Fehlern: „x von 4 richtig“, ab dem 3. Versuch werden richtige Felder grün. Zwei Tipps je Schloss (kostenlos).</li>
+<li><b>4 Wichteltüren</b> nach Schloss 1–4: je 1 Quizfrage + 1 Rätsel (Buchstabensalat oder Begriffsrätsel), zufällig, jedes Team andere.</li>
+<li>Finale: Buchstaben P-L-A-T-Z in die richtige Reihenfolge schieben.</li>
+<li>🏁 <b>Beenden</b>-Knopf oben: hält Punkte und Zeit fest (auch wenn noch nicht alles offen ist).</li>
+</ul>
+<table class="t"><tr><th>Punkte</th><th></th></tr>
+<tr><td>je geöffnetes Schloss</td><td>+100</td></tr>
+<tr><td>Quizfrage richtig</td><td>+50 und ⭐</td></tr>
+<tr><td>Rätsel richtig (1. / 2. Versuch)</td><td>+50 / +25 und ⭐</td></tr>
+<tr><td>Zeitbonus (nur wenn der Ordner offen ist)</td><td>+1 je 6 Sek. Restzeit (max. 350)</td></tr>
+<tr><td>Fehlversuch an einem Schloss</td><td>−10</td></tr>
+<tr><td>Joker (⭐ einsetzen, legt eine Karte richtig)</td><td>−30</td></tr></table>
+</section>
+<section class="card">
+<h2>Alle Fragen der Wichteltüren</h2>
+<div id="qs">Wird geladen …</div>
+</section>
+<p><a class="btn sec" href="../">Escape Room selbst ausprobieren</a></p>
+<p class="small muted">Tipp zum Ausprobieren: Unten auf der Escape-Room-Seite „Von vorn beginnen“ setzt alles zurück.</p>
+</main>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'lb7_escape_lehrer';
+  function norm(t) { return String(t).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, ''); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function check(a, b, team) { var x = a + b + norm(team), c = 7; for (var i = 0; i < x.length; i++) c = (c * 31 + x.charCodeAt(i)) % 1296; return ('00' + c.toString(36)).slice(-2); }
+  function fmt(s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+  var L = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} }
+  function draw() {
+    L.sort(function (x, y) { return y.p - x.p || x.s - y.s; });
+    document.getElementById('list').innerHTML = L.length ? '<table class="t"><tr><th>Platz</th><th>Team</th><th>Punkte</th><th>Zeit</th><th></th></tr>' +
+      L.map(function (r, i) { return '<tr class="' + (i ? '' : 'first') + '"><td>' + (i + 1) + (i === 0 ? ' 🥇' : i === 1 ? ' 🥈' : i === 2 ? ' 🥉' : '') + '</td><td>' + esc(r.t) + '</td><td>' + r.p + '</td><td>' + fmt(r.s) + '</td><td><button class="x" data-i="' + i + '" title="Löschen">✕</button></td></tr>'; }).join('') + '</table>' : '<p class="muted">Noch keine Teams eingetragen.</p>';
+    document.querySelectorAll('.x').forEach(function (b) { b.onclick = function () { L.splice(+b.dataset.i, 1); save(); draw(); }; });
+  }
+  document.getElementById('f').onsubmit = function (e) {
+    e.preventDefault();
+    var team = document.getElementById('team').value.trim(), code = document.getElementById('code').value.toLowerCase().replace(/[^a-z0-9]/g, ''), m = document.getElementById('m');
+    if (code.length !== 8 || !team) { m.innerHTML = '<p class="msg bad">Bitte Teamname und den 8-stelligen Code eingeben.</p>'; return; }
+    var a = code.slice(0, 3), b = code.slice(3, 6), c = code.slice(6);
+    if (check(a, b, team) !== c) { m.innerHTML = '<p class="msg bad">Code passt nicht zum Teamnamen. Bitte genau so schreiben wie auf dem Handy.</p>'; return; }
+    L = L.filter(function (r) { return norm(r.t) !== norm(team); });
+    L.push({ t: team, p: parseInt(a, 36), s: parseInt(b, 36) }); save(); draw();
+    m.innerHTML = '<p class="msg ok">' + esc(team) + ': ' + parseInt(a, 36) + ' Punkte eingetragen.</p>';
+    document.getElementById('team').value = ''; document.getElementById('code').value = '';
+  };
+  draw();
+  fetch('../data.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    var h = '<details open><summary>Quizfragen (' + d.mc.length + ')</summary><ol>' + d.mc.map(function (q) { return '<li>' + esc(q.q) + ' <b>→ ' + esc(q.a[q.r]) + '</b></li>'; }).join('') + '</ol></details>';
+    h += '<details open><summary>Rätsel (' + d.raetsel.length + ')</summary><ol>' + d.raetsel.map(function (q) {
+      return q.t === 'ana' ? '<li>Buchstabensalat (Hinweis: ' + esc(q.hint) + ') <b>→ ' + esc(q.w) + '</b></li>' : '<li>' + esc(q.p || 'Begriffsrätsel') + ': ' + q.c.map(esc).join(' + ') + ' <b>→ ' + esc(q.show) + '</b></li>';
+    }).join('') + '</ol></details>';
+    document.getElementById('qs').innerHTML = h;
+  });
+})();
+</script>
+</body>
+</html>

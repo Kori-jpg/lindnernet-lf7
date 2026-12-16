@@ -79,6 +79,20 @@ body{background:#0f2238}
 .escore div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 16px;text-align:center}
 .escore b{display:block;font-size:1.6rem}
 input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 12px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
+.anag{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.anag span{display:inline-grid;place-items:center;width:2em;height:2.2em;background:#fff;color:#7a1f2b;border-radius:8px;font-weight:800;font-size:1.2rem;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.assoc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.assoc span{background:#fff;color:#7a1f2b;border-radius:99px;padding:8px 14px;font-weight:700}
+.gform{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gform input{flex:1 1 160px;min-width:0;min-height:50px;font:inherit;font-size:1.15rem;letter-spacing:.06em;padding:8px 12px;border-radius:12px;border:2px solid #fff;text-transform:uppercase}
+.er-pts{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:.92rem}
+.er-pts td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.2);color:#fff}
+.er-pts td:last-child{text-align:right;white-space:nowrap}
+.endb{background:var(--orange);color:#fff;border:0;border-radius:99px;padding:4px 10px;font-weight:700;font-size:.85rem}
+.rcode{text-align:center;font:800 1.9rem ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#fff;color:var(--navy);border-radius:12px;padding:8px;margin:0 0 12px}
+.er-hud{flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.er-hud span{padding:3px 8px;font-size:.82rem}
+@media (max-width:480px){.er-top img{display:none}.er-hud{flex-wrap:nowrap;width:100%;justify-content:space-between}.chip{padding:7px 10px;font-size:.88rem}.pool{gap:6px;padding:8px}}
 .confetti{position:fixed;top:-20px;font-size:1.6rem;z-index:50;pointer-events:none;animation:fall 3.5s linear forwards}
 </style>
 </head>
@@ -133,9 +147,14 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
     if (!S.start) { hud.innerHTML = '<span>Kundenservice · Escape Room</span>'; return; }
     var end = S.end || Date.now(), left = D.minutes * 60000 - (end - S.start);
     var t = left > 0 ? '☎️ ' + fmt(left) : '☎️ Herr Keller wartet!';
-    hud.innerHTML = '<span class="t' + (left < 300000 && !S.end ? ' warn' : '') + '">' + t + '</span><span>⭐ ' + S.stars + '</span>';
+    hud.innerHTML = '<span class="t' + (left < 300000 && !S.end ? ' warn' : '') + '">' + t + '</span><span>⭐ ' + S.stars + '</span><span>🏆 ' + points().sum + '</span>' + (S.end ? '' : '<button class="endb" id="endb">🏁 Beenden</button>');
+    var eb = document.getElementById('endb'); if (eb) eb.onclick = endGame;
   }
-  setInterval(tick, 1000);
+  function endGame() {
+    if (!window.confirm('Escape Room jetzt beenden? Eure Punkte werden festgehalten. Zeitbonus gibt es nur, wenn der Ordner offen ist.')) return;
+    S.end = Date.now(); save(); render(); window.scrollTo(0, 0);
+  }
+  setInterval(function () { if (!S.end) tick(); }, 1000);
 
   // ---------- Weg: 5 Schlösser + 4 Wichteltüren ----------
   function pathHtml() {
@@ -167,15 +186,14 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
           drag.ox = e.clientX - r.left; drag.oy = e.clientY - r.top; document.body.appendChild(drag.g); c.style.opacity = '.3';
         }
         if (drag.g) {
-          drag.g.style.left = (e.clientX - drag.ox) + 'px'; drag.g.style.top = (e.clientY - drag.oy) + 'px';
-          app.querySelectorAll('.hot').forEach(function (z) { z.classList.remove('hot'); });
-          var z = zoneAt(e.clientX, e.clientY); if (z) z.classList.add('hot');
+          drag.lx = e.clientX; drag.ly = e.clientY; move(drag);
+          if (!drag.raf) { var dd = drag; (function loop() { if (drag !== dd) return; var v = edge(dd.ly); if (v) { window.scrollBy(0, v); move(dd); } dd.raf = requestAnimationFrame(loop); })(); }
           e.preventDefault();
         }
       });
       c.addEventListener('pointerup', function (e) {
         if (!drag || drag.c !== c) return;
-        var d = drag; drag = null;
+        var d = drag; drag = null; if (d.raf) cancelAnimationFrame(d.raf);
         app.querySelectorAll('.hot').forEach(function (z) { z.classList.remove('hot'); });
         if (d.g) { d.g.remove(); c.style.opacity = ''; var z = zoneAt(e.clientX, e.clientY); if (z) onDrop(c.dataset.v, z.dataset.zone); }
         else { // Tippen: auswählen bzw. abwählen
@@ -183,11 +201,17 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
           sel = sel === c.dataset.v ? null : c.dataset.v; app.querySelectorAll('.ech').forEach(function (x) { x.classList.toggle('sel', x.dataset.v === sel); });
         }
       });
-      c.addEventListener('pointercancel', function () { if (drag && drag.g) drag.g.remove(); c.style.opacity = ''; drag = null; });
+      c.addEventListener('pointercancel', function () { if (drag && drag.raf) cancelAnimationFrame(drag.raf); if (drag && drag.g) drag.g.remove(); c.style.opacity = ''; drag = null; });
     });
     app.querySelectorAll('[data-zone]').forEach(function (z) {
       z.addEventListener('click', function (e) { if (sel !== null && !e.target.closest('.ech')) { var v = sel; sel = null; onDrop(v, z.dataset.zone); } });
     });
+  }
+  function edge(y) { var top = 70, h = window.innerHeight; if (y < top + 40) return -Math.min(18, (top + 40 - y) / 2 + 4); if (y > h - 70) return Math.min(18, (y - (h - 70)) / 2 + 4); return 0; }
+  function move(d) {
+    d.g.style.left = (d.lx - d.ox) + 'px'; d.g.style.top = (d.ly - d.oy) + 'px';
+    app.querySelectorAll('.hot').forEach(function (z) { z.classList.remove('hot'); });
+    var z = zoneAt(d.lx, d.ly); if (z) z.classList.add('hot');
   }
   function zoneAt(x, y) { var el = document.elementFromPoint(x, y); return el && el.closest('[data-zone]'); }
 
@@ -197,13 +221,13 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
     var k = letters.length, h = pathHtml();
     if (!S.start) {
       var m = D.intro.mail;
-      h += '<section class="card"><p class="small muted" style="margin:0">✉️ Von: <b>' + esc(m.von) + '</b> · ' + esc(m.zeit) + '</p><h2>' + esc(m.betreff) + '</h2>' + m.text.replace('Tragt eure Ergebnisse', 'Zwischen den Schlössern warten <b>Wichteltüren 🎁</b> mit Weihnachtsfragen. Jede richtige Antwort bringt einen <b>⭐ Stern</b>. Einen Stern könnt ihr als Joker einsetzen. Tragt eure Ergebnisse') +
+      h += '<section class="card"><p class="small muted" style="margin:0">✉️ Von: <b>' + esc(m.von) + '</b> · ' + esc(m.zeit) + '</p><h2>' + esc(m.betreff) + '</h2>' + m.text.replace('Tragt eure Ergebnisse', 'Zwischen den Schlössern warten <b>Wichteltüren 🎁</b> mit Weihnachtsfragen. Dort gibt es Quizfragen, Buchstabensalat und Begriffsrätsel: Jede richtige Antwort bringt Punkte und einen <b>⭐ Stern</b>. Einen Stern könnt ihr als Joker einsetzen (kostet aber Punkte). <b>🏆 Punkte</b> gibt es für jedes Schloss und für Restzeit, Fehlversuche kosten Punkte. Welches Team hat am Ende die meisten? Tragt eure Ergebnisse') +
         '<label class="small"><b>Euer Teamname</b> (ausgedacht, bleibt auf eurem Handy)</label><input class="team" id="team" maxlength="24" placeholder="z. B. Die Schlüsselkinder"><button class="btn" id="go">▶ Escape Room starten (35 Min.)</button></section>';
       app.innerHTML = h;
       document.getElementById('go').onclick = function () { S.team = document.getElementById('team').value.trim().slice(0, 24) || 'Team Lindner'; S.start = Date.now(); save(); beep(true); render(); };
       return;
     }
-    if (fin) return renderFinal(h);
+    if (fin || S.end) return renderFinal(h);
     if (view === 'solved') return renderSolved(h);
     if (k > 0 && k < D.n && !S.gifts[k - 1]) { view = 'gift'; return renderGift(h); }
     if (k === D.n) { view = 'final'; return renderLetters(h); }
@@ -234,7 +258,7 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
       var ech = function (v) { var c = st.cards.filter(function (x) { return x.v === v; })[0]; return '<div class="ech' + (st.typ === 'quad' ? ' long' : '') + (sel === v ? ' sel' : '') + '" data-v="' + v + '">' + esc(c.t) + '</div>'; };
       if (!st.order) st.order = shuffle(st.cards.map(function (c) { return c.v; }));
       h += '<p class="small muted" style="margin:6px 0 0">Karten auf das richtige Feld ziehen – oder Karte antippen, dann Feld antippen.</p>';
-      h += '<div class="pool" data-zone="pool">' + st.order.filter(function (v) { return used.indexOf(v) < 0; }).map(ech).join('') + '</div>';
+      h += '<div class="pool lockpool" data-zone="pool">' + st.order.filter(function (v) { return used.indexOf(v) < 0; }).map(ech).join('') + '</div>';
       if (st.typ === 'quad') {
         h += '<div class="quad">' + st.rows.map(function (r, i) { return '<div class="qside"><h4>' + esc(r) + '</h4><div class="slot" data-zone="' + i + '">' + (P[i] !== null ? ech(P[i]) : '') + '</div></div>'; }).join('') + '</div>';
       } else {
@@ -275,7 +299,7 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
       if (n === P.length) {
         open(D.boxes[k], code).then(function (r) { S.codes[k] = code; save(); apply(k, r); tipN = 0; tries = 0; view = 'solved'; beep(true); render(); window.scrollTo(0, 0); });
       } else {
-        tries++; beep(false);
+        tries++; S.wrong = (S.wrong || 0) + 1; save(); beep(false);
         var lock = document.getElementById('lock'); lock.classList.remove('shake'); void lock.offsetWidth; lock.classList.add('shake');
         if (st.typ === 'dial') msg('Der Tresor bleibt zu. Prüft eure Rechnung auf dem Laufzettel' + (tries > 1 ? ' – oder holt euch einen Tipp.' : '.'), true);
         else {
@@ -307,32 +331,69 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
     app.innerHTML = h; view = null;
     document.getElementById('next').onclick = function () { render(); window.scrollTo(0, 0); };
   }
-  // Wichteltür: 2 zufällige Weihnachtsfragen
+  // Wichteltür: 1 Quizfrage + 1 Rätsel (Buchstabensalat oder Begriffsrätsel)
+  function norm(t) { return String(t).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, ''); }
+  function pick(pool, key) {
+    var seen = S[key] || [], free = pool.map(function (_, i) { return i; }).filter(function (i) { return seen.indexOf(i) < 0; });
+    if (!free.length) { free = pool.map(function (_, i) { return i; }); seen = []; }
+    var i = free[Math.floor(Math.random() * free.length)]; S[key] = seen.concat([i]); return i;
+  }
+  function scramble(w) { var x; do { x = shuffle(w.split('')).join(''); } while (x === w && w.length > 1); return x; }
   function renderGift(h) {
     var k = letters.length;
     if (!gift || gift.k !== k) {
-      var seen = S.seen || [], free = D.xmas.map(function (_, i) { return i; }).filter(function (i) { return seen.indexOf(i) < 0; });
-      if (free.length < 2) { free = D.xmas.map(function (_, i) { return i; }); seen = []; }
-      gift = { k: k, qs: shuffle(free).slice(0, 2), i: 0, right: 0 };
-      S.seen = seen.concat(gift.qs); save();
+      var r = D.raetsel[pick(D.raetsel, 'seenR')];
+      gift = { k: k, qs: [D.mc[pick(D.mc, 'seenM')], r], i: 0, tries: 0, sc: r.t === 'ana' ? scramble(r.w) : null }; save();
     }
-    var q = D.xmas[gift.qs[gift.i]];
-    h += '<section class="card gift"><p style="margin:0;opacity:.85">🎁 Wichteltür ' + k + ' · Frage ' + (gift.i + 1) + ' von 2</p><h2>' + esc(q[0]) + '</h2><div class="mc">' +
-      q[1].map(function (a, j) { return '<button type="button" data-a="' + j + '">' + esc(a) + '</button>'; }).join('') + '</div><div id="gm"></div></section>';
-    app.innerHTML = h;
-    app.querySelectorAll('[data-a]').forEach(function (b) {
-      b.onclick = function () {
-        var j = +b.dataset.a, ok = j === q[2];
-        app.querySelectorAll('[data-a]').forEach(function (x) { x.disabled = true; if (+x.dataset.a === q[2]) x.classList.add('r'); });
-        if (!ok) b.classList.add('f');
-        if (ok) { S.stars++; gift.right++; save(); tick(); }
-        beep(ok);
-        document.getElementById('gm').innerHTML = '<p style="margin:12px 0 8px;font-weight:700">' + (ok ? '⭐ Richtig! Ein Stern für euch.' : '❄️ Leider nicht – weiter geht’s.') + '</p><button class="btn" id="gn">' + (gift.i === 0 ? 'Nächste Frage' : 'Weiter zu Schloss ' + (k + 1)) + '</button>';
-        document.getElementById('gn').onclick = function () {
-          if (gift.i === 0) { gift.i = 1; renderGift(pathHtml()); } else { S.gifts[k - 1] = true; save(); view = null; render(); window.scrollTo(0, 0); }
+    var q = gift.qs[gift.i], head = '<section class="card gift"><p style="margin:0;opacity:.85">🎁 Wichteltür ' + k + ' von ' + (D.n - 1) + ' · Aufgabe ' + (gift.i + 1) + ' von 2 · ' + (q.t === 'mc' ? 'Quiz' : q.t === 'ana' ? 'Buchstabensalat' : 'Begriffsrätsel') + '</p>';
+    if (q.t === 'mc') {
+      h += head + '<h2>' + esc(q.q) + '</h2><div class="mc">' + q.a.map(function (a, j) { return '<button type="button" data-a="' + j + '">' + esc(a) + '</button>'; }).join('') + '</div><div id="gm"></div></section>';
+      app.innerHTML = h;
+      app.querySelectorAll('[data-a]').forEach(function (b) {
+        b.onclick = function () {
+          var ok = +b.dataset.a === q.r;
+          app.querySelectorAll('[data-a]').forEach(function (x) { x.disabled = true; if (+x.dataset.a === q.r) x.classList.add('r'); });
+          if (!ok) b.classList.add('f');
+          giftDone(ok ? 50 : 0, ok);
         };
+      });
+    } else {
+      var task = q.t === 'ana'
+        ? '<h2>Bringt die Buchstaben in die richtige Reihenfolge!</h2><div class="anag">' + gift.sc.split('').map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div><p style="margin:0">Hinweis: ' + esc(q.hint) + '</p>'
+        : '<h2>' + esc(q.p || 'Welcher Begriff ist gesucht?') + '</h2><div class="assoc">' + q.c.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('<b>+</b>') + '</div>';
+      h += head + task + '<form id="gf" class="gform"><input id="ga" autocomplete="off" autocapitalize="characters" placeholder="Lösungswort"><button class="btn">Prüfen</button></form><div id="gm"></div></section>';
+      app.innerHTML = h;
+      var right = q.t === 'ana' ? [norm(q.w)] : q.ans.map(norm), show = q.t === 'ana' ? q.w : q.show;
+      document.getElementById('gf').onsubmit = function (e) {
+        e.preventDefault();
+        var v = norm(document.getElementById('ga').value); if (!v) return;
+        if (right.indexOf(v) >= 0) { lockForm(); giftDone(gift.tries ? 25 : 50, true, show); return; }
+        gift.tries++; beep(false);
+        if (gift.tries === 1) document.getElementById('gm').innerHTML = '<p style="margin:12px 0 0;font-weight:700">❄️ Noch nicht. Tipp: Es beginnt mit „' + esc(show.charAt(0)) + '“. Ein Versuch noch!</p>';
+        else { lockForm(); giftDone(0, false, show); }
       };
-    });
+      setTimeout(function () { var i = document.getElementById('ga'); if (i) i.focus(); }, 50);
+    }
+    function lockForm() { var f = document.getElementById('gf'); f.querySelectorAll('input,button').forEach(function (x) { x.disabled = true; }); }
+  }
+  function giftDone(pts, ok, show) {
+    var k = letters.length;
+    if (ok) { S.stars++; } S.gp = (S.gp || 0) + pts; save(); tick(); beep(ok);
+    document.getElementById('gm').innerHTML = '<p style="margin:12px 0 8px;font-weight:700">' + (ok ? '⭐ Richtig! +' + pts + ' Punkte und ein Stern.' : '❄️ Leider nicht' + (show ? ' – gesucht war „' + esc(show) + '“' : '') + '. Weiter geht’s!') + '</p><button class="btn" id="gn">' + (gift.i === 0 ? 'Nächste Aufgabe' : 'Weiter zu Schloss ' + (k + 1)) + '</button>';
+    document.getElementById('gn').onclick = function () {
+      if (gift.i === 0) { gift.i = 1; gift.tries = 0; renderGift(pathHtml()); } else { S.gifts[k - 1] = true; save(); view = null; render(); window.scrollTo(0, 0); }
+    };
+  }
+  function rcode(pts, sec, team) {
+    var a = ('000' + pts.toString(36)).slice(-3), b = ('000' + sec.toString(36)).slice(-3), x = a + b + norm(team), c = 7;
+    for (var i = 0; i < x.length; i++) c = (c * 31 + x.charCodeAt(i)) % 1296;
+    return (a + '-' + b + '-' + ('00' + c.toString(36)).slice(-2)).toUpperCase();
+  }
+  // Punkte: 100 je Schloss, -10 je Fehlversuch, -30 je Joker, Wichteltüren, Zeitbonus 1 Punkt je 6 Sek. Restzeit
+  function points() {
+    var used = (S.end || Date.now()) - S.start, left = Math.max(0, D.minutes * 60000 - used);
+    var p = { schl: letters.length * 100, fehl: -10 * (S.wrong || 0), jok: -30 * S.used, tuer: S.gp || 0, zeit: (S.end && S.pw) ? Math.floor(left / 6000) : 0 };
+    p.sum = Math.max(0, p.schl + p.fehl + p.jok + p.tuer + p.zeit); return p;
   }
   // Finale: Buchstaben ordnen
   var LP = null, LO = null;
@@ -353,9 +414,12 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
     };
   }
   function renderFinal(h) {
-    var used = (S.end || Date.now()) - S.start;
-    h += '<section class="card final"><div class="unlock">🎄📂</div><h2 style="justify-content:center">' + esc(S.team || 'Team') + ' hat es geschafft!</h2>' +
-      '<div class="escore"><div><b>' + fmt(used) + '</b>Zeit</div><div><b>⭐ ' + (S.stars + S.used) + '</b>Sterne gesammelt</div><div><b>' + S.used + '</b>Joker benutzt</div></div>' + fin +
+    var used = (S.end || Date.now()) - S.start, P = points(); tick();
+    h += '<section class="card final"><div class="unlock">' + (fin ? '🎄📂' : '🏁') + '</div><h2 style="justify-content:center">' + esc(S.team || 'Team') + (fin ? ' hat es geschafft!' : ' hat beendet') + '</h2>' +
+      '<p style="text-align:center;margin:0 0 6px">Euer Ergebniscode für die Lehrkraft:</p><p class="rcode">' + rcode(P.sum, Math.round(used / 1000), S.team || '') + '</p>' +
+      '<div class="escore"><div><b>🏆 ' + P.sum + '</b>Punkte</div><div><b>' + fmt(used) + '</b>Zeit</div><div><b>🔓 ' + letters.length + '/5</b>Schlösser</div></div>' +
+      '<table class="er-pts"><tr><td>Schlösser (' + letters.length + ' × 100)</td><td>' + P.schl + '</td></tr><tr><td>Wichteltüren</td><td>+' + P.tuer + '</td></tr><tr><td>Zeitbonus (Restzeit, nur mit offenem Ordner)</td><td>+' + P.zeit + '</td></tr><tr><td>Fehlversuche (' + (S.wrong || 0) + ' × −10)</td><td>' + P.fehl + '</td></tr><tr><td>Joker (' + S.used + ' × −30)</td><td>' + P.jok + '</td></tr><tr><td><b>Gesamt</b></td><td><b>' + P.sum + '</b></td></tr></table>' +
+      (fin || '<p>Der Kundenordner ist noch zu – aber eure Punkte zählen trotzdem.</p>') +
       '<p class="small" style="margin-top:12px">Zeigt diesen Bildschirm eurer Lehrkraft. 🎅 Noch Zeit? Im LindnerNet wartet „Fit im Kundengespräch“ (Code UEBEN).</p></section>';
     app.innerHTML = h;
   }
