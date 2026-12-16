@@ -9,170 +9,366 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F3A5F'/%3E%3Ctext x='16' y='23' font-family='Arial' font-weight='700' font-size='20' text-anchor='middle' fill='%23E8833A'%3EL%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/style.css">
 <style>
-.er-top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:5}
-.er-top img{height:30px;display:block}
-.er-top span{margin-left:auto;font-size:.85rem;color:#dfe7f1}
-.er-locks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 16px}
-.er-lock{background:var(--card);border-radius:12px;box-shadow:var(--shadow);text-align:center;padding:10px 4px;border:2px solid transparent}
-.er-lock .i{font-size:1.4rem;line-height:1}
-.er-lock b{display:block;font-size:1.3rem;color:var(--navy);min-height:1.5em;letter-spacing:.05em}
-.er-lock small{color:var(--muted);font-size:.72rem}
-.er-lock.on{border-color:var(--orange)}
-.er-lock.done{background:var(--ok-bg)}
-.er-mail .head{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;font-size:.9rem;color:var(--muted)}
-.er-mail .head b{color:var(--ink)}
-.er-tab{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.96rem}
-.er-tab th,.er-tab td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
-.er-tab th{background:var(--tint);color:var(--navy);font-size:.85rem}
-.er-tab td.nw{white-space:nowrap}
-.er-legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
-.er-legend span{background:var(--warm);border-radius:99px;padding:5px 12px;font-size:.9rem}
-.er-legend b{color:var(--orange-d);margin-right:4px}
-.er-quote{margin:8px 0 14px;padding:12px 14px;background:var(--tint);border-left:4px solid var(--navy);border-radius:8px;font-style:italic}
-.er-input{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
-.er-input input{flex:1 1 160px;min-width:0;width:100%;min-height:54px;font:inherit;font-size:1.35rem;letter-spacing:.15em;padding:10px 14px;border:2px solid var(--line);border-radius:12px;text-align:center}
-.er-tipps{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+body{background:#0f2238}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+.er-top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top));position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.er-top img{height:26px;display:block}
+.er-hud{margin-left:auto;display:flex;gap:8px;align-items:center;font-weight:700}
+.er-hud span{background:rgba(255,255,255,.12);border-radius:99px;padding:4px 10px;font-size:.9rem;white-space:nowrap}
+.er-hud .t.warn{background:#b3372e;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.6}}
+.wrap{position:relative;z-index:1}
+.foot{position:relative;z-index:1;color:#9fb2c8;border-top:0}
+.foot a{color:#c9d6e5}
+.path{display:flex;align-items:center;justify-content:space-between;gap:2px;margin:0 0 14px;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 8px}
+.path .est{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1;color:#c9d6e5;font-size:.68rem;text-align:center}
+.path .est b{font-size:1.35rem;line-height:1.2;filter:grayscale(1);opacity:.55}
+.path .est.done b{filter:none;opacity:1}
+.path .est.on b{filter:none;opacity:1;transform:scale(1.25)}
+.path .est.on{color:#fff;font-weight:700}
+.path .ln{flex:0 0 6px;height:2px;background:rgba(255,255,255,.25)}
+.card h2{display:flex;gap:8px;align-items:center}
+.er-quote{margin:8px 0 12px;padding:10px 12px;background:var(--tint);border-left:4px solid var(--navy);border-radius:8px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border:2px dashed var(--line);border-radius:14px;background:#fafbfd;margin:12px 0}
+.pool.hot,.slot.hot{border-color:var(--orange);background:var(--warm)}
+.ech{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:#fff;border:2px solid var(--navy);color:var(--navy);border-radius:12px;padding:9px 12px;font-weight:700;font-size:.95rem;box-shadow:0 2px 0 var(--navy);line-height:1.3}
+.ech.long{font-weight:600;font-size:.9rem}
+.ech.sel{background:var(--orange);border-color:var(--orange-d);color:#fff;box-shadow:0 2px 0 var(--orange-d);transform:translateY(-2px)}
+.ghost{position:fixed;z-index:100;pointer-events:none;opacity:.92;transform:rotate(-3deg) scale(1.05);box-shadow:0 10px 25px rgba(0,0,0,.25)}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row2{display:grid;grid-template-columns:1fr;gap:6px;background:var(--tint);border-radius:12px;padding:10px}
+.row2 .eq{font-size:.95rem}
+.row2 .eq b{color:var(--orange-d);margin-right:6px}
+.slot .ech{width:100%;text-align:center}
+.ech{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.slot{min-width:0;min-height:48px;border:2px dashed #9fb2c8;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:4px;background:#fff;transition:background .15s}
+.slot:empty::after{content:'Karte hierher';color:#9fb2c8;font-size:.85rem}
+.slot.ok{border:2px solid var(--ok);background:var(--ok-bg)}
+.quad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:8px;position:relative}
+.quad .qside{background:var(--tint);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.quad .qside h4{margin:0;color:var(--navy);font-size:.9rem;text-align:center}
+.quad .slot{min-height:76px}
+.dial{display:flex;justify-content:center;align-items:center;gap:4px;margin:14px 0;flex-wrap:nowrap}
+.wheel{display:flex;flex-direction:column;align-items:center;background:#1c2533;border-radius:12px;padding:4px;touch-action:none}
+.wheel button{background:none;border:0;color:#9fb2c8;font-size:1.1rem;padding:4px 6px;min-height:36px}
+.wheel .d{font:700 1.6rem/1.2 ui-monospace,Menlo,monospace;color:#fff;background:#2c3a4f;border-radius:8px;width:2.1ch;text-align:center;padding:4px 2px}
+.dial .sep{font:700 1.5rem ui-monospace,monospace;color:var(--navy)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .er-tipp{background:var(--warm);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:.95rem}
-.er-sol{border:2px solid var(--ok)}
-.er-sol h3{color:var(--ok)}
-.shake{animation:sh .35s}
-@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-details.er-old{background:var(--card);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;margin-bottom:8px}
-details.er-old summary{cursor:pointer;font-weight:600;color:var(--navy)}
-.er-final{background:linear-gradient(135deg,var(--navy),#2c5183);color:#fff}
-.er-final h2,.er-final b{color:#fff} .er-final p{color:#e6edf6}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.unlock{text-align:center;font-size:4rem;animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3) rotate(-30deg);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.letter{display:inline-grid;place-items:center;width:2.4em;height:2.4em;border-radius:12px;background:var(--orange);color:#fff;font-weight:800;font-size:1.4rem}
+.esol{border:2px solid var(--ok)}
+.mc{display:grid;gap:8px;margin-top:10px}
+.mc button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600;min-height:50px}
+.mc button.r{background:var(--ok-bg);border-color:var(--ok)} .mc button.f{background:var(--bad-bg);border-color:var(--bad)}
+.gift{background:linear-gradient(135deg,#7a1f2b,#b3372e);color:#fff}
+.gift h2,.gift p{color:#fff}
+.gift .mc button{color:var(--ink)}
+.final{background:linear-gradient(135deg,var(--navy),#2c5183);color:#fff}
+.final h2,.final p,.final b{color:#fff}
+.etiles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.etiles .slot{width:58px;min-height:58px}
+.etiles .slot:empty::after{content:'?'}
+.ech.letterchip{font-size:1.5rem;width:50px;text-align:center;padding:8px 0;background:var(--orange);color:#fff;border-color:var(--orange-d);box-shadow:0 2px 0 var(--orange-d)}
+.escore{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.escore div{background:rgba(255,255,255,.14);border-radius:12px;padding:10px 16px;text-align:center}
+.escore b{display:block;font-size:1.6rem}
+input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 12px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
+.confetti{position:fixed;top:-20px;font-size:1.6rem;z-index:50;pointer-events:none;animation:fall 3.5s linear forwards}
 </style>
 </head>
 <body>
-<header class="er-top"><img src="../assets/logo_weiss.png" alt="Lindner Bürowelt"><span>Kundenservice · Escape Room</span></header>
-<main class="wrap" id="app"><p>Wird geladen …</p></main>
-<footer class="foot"><p>LindnerNet – Lernfeld 7. Alle Personen und Firmen sind frei erfunden.</p><p><a href="#" id="reset">Von vorn beginnen</a></p></footer>
-<noscript><p style="padding:1rem">Bitte JavaScript aktivieren.</p></noscript>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header class="er-top"><img src="../assets/logo_weiss.png" alt="Lindner Bürowelt"><div class="er-hud" id="hud"></div></header>
+<main class="wrap" id="app"><p style="color:#fff">Wird geladen …</p></main>
+<footer class="foot"><p>LindnerNet – Lernfeld 7. Alle Personen und Firmen sind frei erfunden.</p><p><a href="klassisch/">Einfache Fassung (Code eintippen)</a> · <a href="#" id="reset">Von vorn beginnen</a></p></footer>
 <script>
 (function () {
   'use strict';
-  var KEY = 'lb7_escape1';
-  var app = document.getElementById('app');
-  var D, stages = [], sols = [], letters = [], fin = null, tipShown = {}, wrong = 0;
-  var te = new TextEncoder();
+  var KEY = 'lb7_escape2', app = document.getElementById('app'), hud = document.getElementById('hud');
+  var D, stages = [], sols = [], letters = [], fin = null, te = new TextEncoder();
+  var place = {}, sel = null, tipN = 0, tries = 0, view = null, gift = null;
+  // ---------- Hilfen ----------
   function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function open(box, code) {
     return crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveKey']).then(function (base) {
       return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(box.salt), iterations: D.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     }).then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, k, b64(box.ct)); })
       .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
   }
-  function normDigits(s) { return String(s).replace(/\D/g, ''); }
-  function normEuro(s) {
-    s = String(s).replace(/[^0-9.,]/g, '');
-    var m = s.match(/^(.*)[.,](\d{1,2})$/), ganz, cent;
-    if (m) { ganz = m[1].replace(/\D/g, ''); cent = (m[2] + '0').slice(0, 2); }
-    else { ganz = s.replace(/\D/g, ''); cent = '00'; }
-    return (ganz.replace(/^0+/, '') || '0') + cent;
+  function hash(salt, i, v) {
+    return crypto.subtle.digest('SHA-256', te.encode(salt + '|' + i + '|' + v)).then(function (b) {
+      var s = '', u = new Uint8Array(b); for (var j = 0; j < u.length; j++) s += String.fromCharCode(u[j]); return btoa(s).slice(0, 16);
+    });
   }
-  function norm(st, v) { return st.euro ? normEuro(v) : normDigits(v); }
-  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { codes: [] }; } catch (e) { return { codes: [] }; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
-  var state = load();
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  var S = load(); S.codes = S.codes || []; S.stars = S.stars || 0; S.gifts = S.gifts || []; S.used = S.used || 0;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var ac;
+  function beep(ok) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      var notes = ok ? [523, 659, 784, 1047] : [220, 180];
+      notes.forEach(function (f, i) {
+        var o = ac.createOscillator(), g = ac.createGain(); o.type = ok ? 'triangle' : 'square'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, ac.currentTime + i * 0.11); g.gain.exponentialRampToValueAtTime(0.15, ac.currentTime + i * 0.11 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + i * 0.11 + 0.18); o.connect(g); g.connect(ac.destination);
+        o.start(ac.currentTime + i * 0.11); o.stop(ac.currentTime + i * 0.11 + 0.2);
+      });
+    } catch (e) {}
+  }
+  function confetti() { for (var i = 0; i < 40; i++) { var c = document.createElement('div'); c.className = 'confetti'; c.textContent = ['🎉', '⭐', '❄️', '🎁', '🔓'][i % 5]; c.style.left = Math.random() * 100 + 'vw'; c.style.animationDelay = Math.random() * 1.5 + 's'; document.body.appendChild(c); setTimeout(c.remove.bind(c), 5500); } }
+  (function snow() { var s = document.getElementById('snow'); for (var i = 0; i < 28; i++) { var f = document.createElement('i'); f.textContent = '❄'; f.style.left = Math.random() * 100 + '%'; f.style.fontSize = (8 + Math.random() * 12) + 'px'; f.style.animationDuration = (8 + Math.random() * 10) + 's'; f.style.animationDelay = (-Math.random() * 15) + 's'; s.appendChild(f); } })();
 
-  function locksHtml() {
-    var h = '<div class="er-locks">';
+  // ---------- Kopfzeile: Countdown + Sterne ----------
+  function fmt(ms) { var s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function tick() {
+    if (!S.start) { hud.innerHTML = '<span>Kundenservice · Escape Room</span>'; return; }
+    var end = S.end || Date.now(), left = D.minutes * 60000 - (end - S.start);
+    var t = left > 0 ? '☎️ ' + fmt(left) : '☎️ Herr Keller wartet!';
+    hud.innerHTML = '<span class="t' + (left < 300000 && !S.end ? ' warn' : '') + '">' + t + '</span><span>⭐ ' + S.stars + '</span>';
+  }
+  setInterval(tick, 1000);
+
+  // ---------- Weg: 5 Schlösser + 4 Wichteltüren ----------
+  function pathHtml() {
+    var h = '<div class="path">', k = letters.length;
     for (var i = 0; i < D.n; i++) {
-      var done = i < letters.length, on = i === letters.length;
-      h += '<div class="er-lock' + (done ? ' done' : '') + (on ? ' on' : '') + '"><div class="i">' + (done ? '🔓' : '🔒') + '</div><b>' + (done ? letters[i] : '') + '</b><small>Schloss ' + (i + 1) + '</small></div>';
+      var cls = i < k ? 'done' : (i === k && view !== 'gift' ? 'on' : '');
+      h += '<div class="est ' + cls + '"><b>' + (i < k ? '🔓' : '🔒') + '</b>' + (i < k ? letters[i] : (i + 1)) + '</div>';
+      if (i < D.n - 1) {
+        var g = S.gifts[i], gcls = g ? 'done' : (view === 'gift' && k === i + 1 ? 'on' : '');
+        h += '<div class="ln"></div><div class="est ' + gcls + '" style="flex:.7"><b>🎁</b></div><div class="ln"></div>';
+      }
     }
-    return h + '</div>';
+    return h + '<div class="ln"></div><div class="est ' + (fin ? 'done' : (view === 'final' ? 'on' : '')) + '"><b>📂</b>Ordner</div></div>';
   }
-  function mailHtml(openMail) {
-    var m = D.intro.mail;
-    return '<details class="card er-mail"' + (openMail ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700;color:var(--navy)">✉️ ' + esc(m.betreff) + '</summary><div class="head" style="margin-top:10px">Von: <b>' + esc(m.von) + '</b><br>' + esc(m.zeit) + '</div>' + m.text + '</details>';
+
+  // ---------- Drag & Drop / Tippen ----------
+  function bindDnd(onDrop) {
+    var drag = null;
+    app.querySelectorAll('.ech').forEach(function (c) {
+      c.addEventListener('pointerdown', function (e) {
+        if (e.button && e.button !== 0) return;
+        drag = { c: c, x: e.clientX, y: e.clientY, g: null, id: e.pointerId };
+        try { c.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      c.addEventListener('pointermove', function (e) {
+        if (!drag || drag.c !== c) return;
+        if (!drag.g && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6) {
+          var r = c.getBoundingClientRect(); drag.g = c.cloneNode(true); drag.g.classList.add('ghost'); drag.g.style.width = r.width + 'px';
+          drag.ox = e.clientX - r.left; drag.oy = e.clientY - r.top; document.body.appendChild(drag.g); c.style.opacity = '.3';
+        }
+        if (drag.g) {
+          drag.g.style.left = (e.clientX - drag.ox) + 'px'; drag.g.style.top = (e.clientY - drag.oy) + 'px';
+          app.querySelectorAll('.hot').forEach(function (z) { z.classList.remove('hot'); });
+          var z = zoneAt(e.clientX, e.clientY); if (z) z.classList.add('hot');
+          e.preventDefault();
+        }
+      });
+      c.addEventListener('pointerup', function (e) {
+        if (!drag || drag.c !== c) return;
+        var d = drag; drag = null;
+        app.querySelectorAll('.hot').forEach(function (z) { z.classList.remove('hot'); });
+        if (d.g) { d.g.remove(); c.style.opacity = ''; var z = zoneAt(e.clientX, e.clientY); if (z) onDrop(c.dataset.v, z.dataset.zone); }
+        else { // Tippen: auswählen bzw. abwählen
+          if (c.parentNode.dataset.zone !== 'pool' && sel === null) { onDrop(c.dataset.v, 'pool'); return; }
+          sel = sel === c.dataset.v ? null : c.dataset.v; app.querySelectorAll('.ech').forEach(function (x) { x.classList.toggle('sel', x.dataset.v === sel); });
+        }
+      });
+      c.addEventListener('pointercancel', function () { if (drag && drag.g) drag.g.remove(); c.style.opacity = ''; drag = null; });
+    });
+    app.querySelectorAll('[data-zone]').forEach(function (z) {
+      z.addEventListener('click', function (e) { if (sel !== null && !e.target.closest('.ech')) { var v = sel; sel = null; onDrop(v, z.dataset.zone); } });
+    });
   }
-  function oldSolsHtml(upto) {
-    var h = '';
-    for (var i = 0; i < upto; i++) h += '<details class="er-old"><summary>✅ ' + esc(stages[i].titel) + ' – Lösung</summary><div style="margin-top:8px">' + sols[i] + '</div></details>';
-    return h;
-  }
-  function render(justSolved) {
-    var k = letters.length, h = '';
-    h += '<div class="hero"><span class="tag">Escape Room</span><h1>Der gesperrte Kundenordner</h1><p>Öffnet alle fünf Schlösser, bevor Herr Keller um 09:30 Uhr anruft.</p></div>';
-    h += locksHtml();
-    h += mailHtml(k === 0 && !justSolved);
-    if (justSolved) {
-      var i = k - 1;
-      h += oldSolsHtml(i);
-      h += '<section class="card er-sol" id="sol"><h3>🔓 Schloss ' + (i + 1) + ' ist offen – Buchstabe <span style="color:var(--orange-d)">' + letters[i] + '</span></h3>' +
-        '<p class="msg ok" style="margin:0 0 12px">Vergleicht mit eurem Laufzettel und verbessert ihn mit einem anderen Stift.</p>' + sols[i] +
-        '<button class="btn" id="next">' + (k < D.n ? 'Weiter zu Schloss ' + (k + 1) : 'Weiter zum Passwort') + '</button></section>';
+  function zoneAt(x, y) { var el = document.elementFromPoint(x, y); return el && el.closest('[data-zone]'); }
+
+  // ---------- Bildschirme ----------
+  function render() {
+    tick();
+    var k = letters.length, h = pathHtml();
+    if (!S.start) {
+      var m = D.intro.mail;
+      h += '<section class="card"><p class="small muted" style="margin:0">✉️ Von: <b>' + esc(m.von) + '</b> · ' + esc(m.zeit) + '</p><h2>' + esc(m.betreff) + '</h2>' + m.text.replace('Tragt eure Ergebnisse', 'Zwischen den Schlössern warten <b>Wichteltüren 🎁</b> mit Weihnachtsfragen. Jede richtige Antwort bringt einen <b>⭐ Stern</b>. Einen Stern könnt ihr als Joker einsetzen. Tragt eure Ergebnisse') +
+        '<label class="small"><b>Euer Teamname</b> (ausgedacht, bleibt auf eurem Handy)</label><input class="team" id="team" maxlength="24" placeholder="z. B. Die Schlüsselkinder"><button class="btn" id="go">▶ Escape Room starten (35 Min.)</button></section>';
       app.innerHTML = h;
-      document.getElementById('next').onclick = function () { render(false); window.scrollTo(0, 0); };
-      document.getElementById('sol').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('go').onclick = function () { S.team = document.getElementById('team').value.trim().slice(0, 24) || 'Team Lindner'; S.start = Date.now(); save(); beep(true); render(); };
       return;
     }
-    h += oldSolsHtml(k);
-    if (fin) {
-      h += '<section class="card er-final"><h2>🎉 Ordner geöffnet</h2>' + fin + '</section>';
-      app.innerHTML = h; return;
-    }
-    if (k < D.n) {
-      var st = stages[k];
-      h += '<section class="card" id="stage"><p class="small muted" style="margin:0 0 4px">Thema: ' + esc(st.thema) + '</p><h2>' + esc(st.titel) + '</h2>' + st.html +
-        '<form class="er-input" id="f"><input id="c" inputmode="' + (st.euro ? 'decimal' : 'numeric') + '" autocomplete="off" placeholder="' + (st.euro ? 'Betrag in €' : 'Code') + '" aria-label="Code eingeben"><button class="btn">Öffnen</button></form>' +
-        '<div id="m"></div><div class="er-tipps"><button class="btn sec" id="t1" type="button">💡 Tipp 1</button><button class="btn sec" id="t2" type="button">💡 Tipp 2</button></div><div id="tt"></div></section>';
+    if (fin) return renderFinal(h);
+    if (view === 'solved') return renderSolved(h);
+    if (k > 0 && k < D.n && !S.gifts[k - 1]) { view = 'gift'; return renderGift(h); }
+    if (k === D.n) { view = 'final'; return renderLetters(h); }
+    view = 'lock'; renderLock(h, stages[k]);
+  }
+
+  function lockHead(st, k) {
+    return '<p class="small muted" style="margin:0 0 4px">Schloss ' + (k + 1) + ' von ' + D.n + ' · ' + esc(st.thema) + '</p><h2><span>' + st.icon + '</span>' + esc(st.titel.replace(/^Schloss \d: /, '')) + '</h2><div class="er-quote">' + st.intro + '</div>';
+  }
+  function tools() {
+    return '<div class="acts"><button class="btn" id="chk">🔑 Schloss prüfen</button><button class="btn sec" id="tip">💡 Tipp</button>' +
+      '<button class="btn sec" id="jok"' + (S.stars ? '' : ' disabled') + '>⭐ Joker (' + S.stars + ')</button></div><div id="msg"></div><div id="tt"></div>';
+  }
+  function renderLock(h, st) {
+    var k = letters.length;
+    if (!place[k]) place[k] = st.typ === 'dial' ? [0, 0, 0, 0, 0, 0] : st.rows.map(function () { return null; });
+    var P = place[k];
+    h += '<section class="card" id="lock">' + lockHead(st, k);
+    if (st.typ === 'dial') {
+      h += '<div class="dial">';
+      P.forEach(function (d, i) {
+        if (i === 4) h += '<span class="sep">,</span>';
+        h += '<div class="wheel" data-w="' + i + '"><button type="button" data-up="' + i + '" aria-label="höher">▲</button><div class="d">' + d + '</div><button type="button" data-dn="' + i + '" aria-label="niedriger">▼</button></div>';
+      });
+      h += '<span class="sep">€</span></div><p class="small muted" style="text-align:center;margin:0">Räder antippen oder wischen.</p>';
     } else {
-      h += '<section class="card" id="stage"><h2>Das Passwort</h2><p>Ihr habt alle Buchstaben. Tippt das Passwort ein, um den Kundenordner zu öffnen.</p>' +
-        '<form class="er-input" id="f"><input id="c" autocomplete="off" autocapitalize="characters" placeholder="Passwort" aria-label="Passwort"><button class="btn">Öffnen</button></form><div id="m"></div></section>';
-    }
-    app.innerHTML = h;
-    var f = document.getElementById('f'), inp = document.getElementById('c'), m = document.getElementById('m');
-    function tip(n) {
-      tipShown[k] = Math.max(tipShown[k] || 0, n);
-      var t = '';
-      for (var j = 0; j < tipShown[k]; j++) t += '<div class="er-tipp"><b>Tipp ' + (j + 1) + ':</b> ' + esc(stages[k].tipps[j]) + '</div>';
-      document.getElementById('tt').innerHTML = t;
-    }
-    if (k < D.n) {
-      document.getElementById('t1').onclick = function () { tip(1); };
-      document.getElementById('t2').onclick = function () { tip(2); };
-      if (tipShown[k]) tip(tipShown[k]);
-    }
-    f.onsubmit = function (e) {
-      e.preventDefault();
-      var v = inp.value.trim(); if (!v) return;
-      var btn = f.querySelector('button'); btn.disabled = true; m.innerHTML = '<p class="msg">Prüfe …</p>';
-      if (k < D.n) {
-        var st = stages[k], code = norm(st, v);
-        if (st.len && code.length !== st.len) { btn.disabled = false; return fail('Der Code hat ' + st.len + ' Ziffern.'); }
-        open(D.boxes[k], code).then(function (r) {
-          state.codes[k] = code; save(); apply(k, r); wrong = 0; render(true);
-        }, function () { btn.disabled = false; wrong++; fail(wrong >= 2 ? 'Noch nicht richtig. Nehmt einen Tipp oder prüft jede Zuordnung einzeln.' : 'Das Schloss bleibt zu. Prüft eure Lösung noch einmal.'); });
+      var used = P.filter(function (x) { return x !== null; });
+      var ech = function (v) { var c = st.cards.filter(function (x) { return x.v === v; })[0]; return '<div class="ech' + (st.typ === 'quad' ? ' long' : '') + (sel === v ? ' sel' : '') + '" data-v="' + v + '">' + esc(c.t) + '</div>'; };
+      if (!st.order) st.order = shuffle(st.cards.map(function (c) { return c.v; }));
+      h += '<p class="small muted" style="margin:6px 0 0">Karten auf das richtige Feld ziehen – oder Karte antippen, dann Feld antippen.</p>';
+      h += '<div class="pool" data-zone="pool">' + st.order.filter(function (v) { return used.indexOf(v) < 0; }).map(ech).join('') + '</div>';
+      if (st.typ === 'quad') {
+        h += '<div class="quad">' + st.rows.map(function (r, i) { return '<div class="qside"><h4>' + esc(r) + '</h4><div class="slot" data-zone="' + i + '">' + (P[i] !== null ? ech(P[i]) : '') + '</div></div>'; }).join('') + '</div>';
       } else {
-        var pw = v.toUpperCase().replace(/[^A-ZÄÖÜ]/g, '');
-        open(D.fin, pw).then(function (r) { state.pw = pw; save(); fin = r.html; render(false); window.scrollTo(0, 0); },
-          function () { btn.disabled = false; fail('Falsches Passwort. Schaut auf eure Buchstaben oben – in der Reihenfolge der Schlösser.'); });
+        h += '<div class="rows">' + st.rows.map(function (r, i) { return '<div class="row2"><div class="eq"><b>' + st.rowLabels[i] + '</b>' + esc(r) + '</div><div class="slot" data-zone="' + i + '">' + (P[i] !== null ? ech(P[i]) : '') + '</div></div>'; }).join('') + '</div>';
       }
-      function fail(t) { m.innerHTML = '<p class="msg bad">' + esc(t) + '</p>'; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.select(); }
-    };
+    }
+    h += tools() + '</section>';
+    app.innerHTML = h;
+    if (st.typ === 'dial') bindDial(P); else bindDnd(function (v, z) {
+      var i = P.indexOf(v); if (i >= 0) P[i] = null;
+      if (z !== 'pool') { z = +z; P[z] = v; }
+      sel = null; renderLock(pathHtml(), st);
+    });
+    for (var t = 0; t < tipN; t++) showTip(st, t);
+    document.getElementById('tip').onclick = function () { if (tipN < st.tipps.length) { showTip(st, tipN); tipN++; } };
+    document.getElementById('jok').onclick = function () { joker(st, P); };
+    document.getElementById('chk').onclick = function () { check(st, P); };
+  }
+  function showTip(st, t) { var d = document.createElement('div'); d.className = 'er-tipp'; d.innerHTML = '<b>Tipp ' + (t + 1) + ':</b> ' + esc(st.tipps[t]); document.getElementById('tt').appendChild(d); }
+  function bindDial(P) {
+    function set(i, d) { P[i] = (P[i] + d + 10) % 10; app.querySelector('[data-w="' + i + '"] .d').textContent = P[i]; }
+    app.querySelectorAll('[data-up]').forEach(function (b) { b.onclick = function () { set(+b.dataset.up, 1); }; });
+    app.querySelectorAll('[data-dn]').forEach(function (b) { b.onclick = function () { set(+b.dataset.dn, -1); }; });
+    app.querySelectorAll('.wheel').forEach(function (w) {
+      var y0 = null, i = +w.dataset.w;
+      w.addEventListener('pointerdown', function (e) { if (e.target.tagName !== 'BUTTON') { y0 = e.clientY; } });
+      w.addEventListener('pointermove', function (e) { if (y0 === null) return; var dy = e.clientY - y0; if (Math.abs(dy) > 22) { set(i, dy < 0 ? 1 : -1); y0 = e.clientY; } e.preventDefault(); });
+      w.addEventListener('pointerup', function () { y0 = null; }); w.addEventListener('pointercancel', function () { y0 = null; });
+    });
+  }
+  function msg(t, bad) { var m = document.getElementById('msg'); m.innerHTML = '<p class="msg ' + (bad ? 'bad' : 'ok') + '">' + t + '</p>'; }
+  function check(st, P) {
+    var k = letters.length;
+    if (P.some(function (x) { return x === null; })) { msg('Es sind noch Felder leer.', true); return; }
+    var code = P.join('');
+    Promise.all(P.map(function (v, i) { return hash(st.salt, i, String(v)).then(function (x) { return x === st.hash[i]; }); })).then(function (ok) {
+      var n = ok.filter(Boolean).length;
+      if (n === P.length) {
+        open(D.boxes[k], code).then(function (r) { S.codes[k] = code; save(); apply(k, r); tipN = 0; tries = 0; view = 'solved'; beep(true); render(); window.scrollTo(0, 0); });
+      } else {
+        tries++; beep(false);
+        var lock = document.getElementById('lock'); lock.classList.remove('shake'); void lock.offsetWidth; lock.classList.add('shake');
+        if (st.typ === 'dial') msg('Der Tresor bleibt zu. Prüft eure Rechnung auf dem Laufzettel' + (tries > 1 ? ' – oder holt euch einen Tipp.' : '.'), true);
+        else {
+          msg('🔒 Noch zu! ' + n + ' von ' + P.length + ' Karten liegen richtig.', true);
+          if (tries >= 3) app.querySelectorAll('.slot').forEach(function (s, i) { s.classList.toggle('ok', ok[i]); });
+        }
+      }
+    });
+  }
+  function joker(st, P) {
+    if (!S.stars) return;
+    var cands = st.typ === 'dial' ? ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] : st.cards.map(function (c) { return c.v; });
+    Promise.all(P.map(function (v, i) { return v === null ? false : hash(st.salt, i, String(v)).then(function (x) { return x === st.hash[i]; }); })).then(function (ok) {
+      var i = ok.indexOf(false); if (i < 0) { msg('Alles liegt schon richtig – prüft das Schloss!', false); return; }
+      return Promise.all(cands.map(function (c) { return hash(st.salt, i, c); })).then(function (hs) {
+        var v = cands[hs.indexOf(st.hash[i])];
+        if (st.typ === 'dial') P[i] = +v; else { var j = P.indexOf(v); if (j >= 0) P[j] = null; P[i] = v; }
+        S.stars--; S.used++; save(); renderLock(pathHtml(), st);
+        msg('⭐ Joker eingesetzt: ' + (st.typ === 'dial' ? 'Rad ' + (i + 1) : 'Feld ' + (st.rowLabels[i])) + ' stimmt jetzt.', false);
+      });
+    });
   }
   function apply(k, r) { sols[k] = r.loesung; letters[k] = r.letter; if (r.next) stages[k + 1] = r.next; }
+  function renderSolved(h) {
+    var i = letters.length - 1;
+    h += '<section class="card esol"><div class="unlock">🔓</div><h2 style="justify-content:center">Schloss ' + (i + 1) + ' ist offen!</h2><p style="text-align:center">Euer Buchstabe: <span class="letter">' + letters[i] + '</span></p>' +
+      '<p class="msg ok" style="margin:0 0 12px">✏️ Vergleicht mit eurem Laufzettel und verbessert ihn mit einem anderen Stift.</p>' + sols[i] +
+      '<button class="btn" id="next">' + (i + 1 < D.n ? 'Weiter 🎁' : 'Zum Ordner 📂') + '</button></section>';
+    app.innerHTML = h; view = null;
+    document.getElementById('next').onclick = function () { render(); window.scrollTo(0, 0); };
+  }
+  // Wichteltür: 2 zufällige Weihnachtsfragen
+  function renderGift(h) {
+    var k = letters.length;
+    if (!gift || gift.k !== k) {
+      var seen = S.seen || [], free = D.xmas.map(function (_, i) { return i; }).filter(function (i) { return seen.indexOf(i) < 0; });
+      if (free.length < 2) { free = D.xmas.map(function (_, i) { return i; }); seen = []; }
+      gift = { k: k, qs: shuffle(free).slice(0, 2), i: 0, right: 0 };
+      S.seen = seen.concat(gift.qs); save();
+    }
+    var q = D.xmas[gift.qs[gift.i]];
+    h += '<section class="card gift"><p style="margin:0;opacity:.85">🎁 Wichteltür ' + k + ' · Frage ' + (gift.i + 1) + ' von 2</p><h2>' + esc(q[0]) + '</h2><div class="mc">' +
+      q[1].map(function (a, j) { return '<button type="button" data-a="' + j + '">' + esc(a) + '</button>'; }).join('') + '</div><div id="gm"></div></section>';
+    app.innerHTML = h;
+    app.querySelectorAll('[data-a]').forEach(function (b) {
+      b.onclick = function () {
+        var j = +b.dataset.a, ok = j === q[2];
+        app.querySelectorAll('[data-a]').forEach(function (x) { x.disabled = true; if (+x.dataset.a === q[2]) x.classList.add('r'); });
+        if (!ok) b.classList.add('f');
+        if (ok) { S.stars++; gift.right++; save(); tick(); }
+        beep(ok);
+        document.getElementById('gm').innerHTML = '<p style="margin:12px 0 8px;font-weight:700">' + (ok ? '⭐ Richtig! Ein Stern für euch.' : '❄️ Leider nicht – weiter geht’s.') + '</p><button class="btn" id="gn">' + (gift.i === 0 ? 'Nächste Frage' : 'Weiter zu Schloss ' + (k + 1)) + '</button>';
+        document.getElementById('gn').onclick = function () {
+          if (gift.i === 0) { gift.i = 1; renderGift(pathHtml()); } else { S.gifts[k - 1] = true; save(); view = null; render(); window.scrollTo(0, 0); }
+        };
+      };
+    });
+  }
+  // Finale: Buchstaben ordnen
+  var LP = null, LO = null;
+  function renderLetters(h) {
+    if (!LP) { LP = letters.map(function () { return null; }); LO = shuffle(letters.map(function (_, i) { return String(i); })); }
+    var ech = function (v) { return '<div class="ech letterchip" data-v="' + v + '">' + letters[+v] + '</div>'; };
+    h += '<section class="card" id="lock"><h2>📂 Das Passwort</h2><p>Ihr habt alle fünf Buchstaben! Schiebt sie in die richtige Reihenfolge. Tipp: Es ist ein Wort aus unserem Leitsatz <i>„Gute Arbeit braucht einen guten …“</i></p>' +
+      '<div class="pool" data-zone="pool" style="justify-content:center">' + LO.filter(function (v) { return LP.indexOf(v) < 0; }).map(ech).join('') + '</div>' +
+      '<div class="etiles">' + LP.map(function (v, i) { return '<div class="slot" data-zone="' + i + '">' + (v !== null ? ech(v) : '') + '</div>'; }).join('') + '</div>' +
+      '<div class="acts"><button class="btn" id="chk">📂 Ordner öffnen</button></div><div id="msg"></div></section>';
+    app.innerHTML = h;
+    bindDnd(function (v, z) { var i = LP.indexOf(v); if (i >= 0) LP[i] = null; if (z !== 'pool') LP[+z] = v; sel = null; renderLetters(pathHtml()); });
+    document.getElementById('chk').onclick = function () {
+      if (LP.some(function (x) { return x === null; })) { msg('Es fehlen noch Buchstaben.', true); return; }
+      var pw = LP.map(function (v) { return letters[+v]; }).join('');
+      open(D.fin, pw).then(function (r) { fin = r.html; S.pw = pw; S.end = S.end || Date.now(); save(); beep(true); confetti(); render(); window.scrollTo(0, 0); },
+        function () { beep(false); var l = document.getElementById('lock'); l.classList.remove('shake'); void l.offsetWidth; l.classList.add('shake'); msg('Das ist nicht das Passwort. Probiert eine andere Reihenfolge!', true); });
+    };
+  }
+  function renderFinal(h) {
+    var used = (S.end || Date.now()) - S.start;
+    h += '<section class="card final"><div class="unlock">🎄📂</div><h2 style="justify-content:center">' + esc(S.team || 'Team') + ' hat es geschafft!</h2>' +
+      '<div class="escore"><div><b>' + fmt(used) + '</b>Zeit</div><div><b>⭐ ' + (S.stars + S.used) + '</b>Sterne gesammelt</div><div><b>' + S.used + '</b>Joker benutzt</div></div>' + fin +
+      '<p class="small" style="margin-top:12px">Zeigt diesen Bildschirm eurer Lehrkraft. 🎅 Noch Zeit? Im LindnerNet wartet „Fit im Kundengespräch“ (Code UEBEN).</p></section>';
+    app.innerHTML = h;
+  }
 
-  document.getElementById('reset').onclick = function (e) {
-    e.preventDefault();
-    try { localStorage.removeItem(KEY); } catch (x) {}
-    location.reload();
-  };
-  if (!window.crypto || !crypto.subtle) { app.innerHTML = '<p class="msg bad">Dieser Browser kann die Seite nicht öffnen. Bitte einen aktuellen Browser und die Adresse mit https nutzen.</p>'; return; }
+  document.getElementById('reset').onclick = function (e) { e.preventDefault(); if (!window.confirm || true) { try { localStorage.removeItem(KEY); } catch (x) {} location.reload(); } };
+  if (!window.crypto || !crypto.subtle) { app.innerHTML = '<p class="msg bad">Dieser Browser kann die Seite nicht öffnen. Bitte einen aktuellen Browser und https nutzen.</p>'; return; }
   fetch('data.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
     D = d; stages[0] = d.first;
-    // gespeicherten Fortschritt wiederherstellen
     var chain = Promise.resolve(), ok = true;
-    (state.codes || []).forEach(function (c, i) {
-      chain = chain.then(function () { if (!ok) return; return open(D.boxes[i], c).then(function (r) { apply(i, r); }, function () { ok = false; state.codes = state.codes.slice(0, i); }); });
-    });
-    chain.then(function () {
-      if (ok && state.pw && letters.length === D.n) return open(D.fin, state.pw).then(function (r) { fin = r.html; }, function () {});
-    }).then(function () { render(false); });
-  }).catch(function () { app.innerHTML = '<p class="msg bad">Die Seite konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</p>'; });
+    S.codes.forEach(function (c, i) { chain = chain.then(function () { if (!ok) return; return open(D.boxes[i], c).then(function (r) { apply(i, r); }, function () { ok = false; S.codes = S.codes.slice(0, i); }); }); });
+    chain.then(function () { if (ok && S.pw && letters.length === D.n) return open(D.fin, S.pw).then(function (r) { fin = r.html; }, function () {}); })
+      .then(function () { render(); });
+  }).catch(function () { app.innerHTML = '<p class="msg bad">Die Seite konnte nicht geladen werden. Bitte Internet prüfen und neu laden.</p>'; });
 })();
 </script>
 </body>
