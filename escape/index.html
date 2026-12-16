@@ -221,7 +221,7 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
     var k = letters.length, h = pathHtml();
     if (!S.start) {
       var m = D.intro.mail;
-      h += '<section class="card"><p class="small muted" style="margin:0">✉️ Von: <b>' + esc(m.von) + '</b> · ' + esc(m.zeit) + '</p><h2>' + esc(m.betreff) + '</h2>' + m.text.replace('Tragt eure Ergebnisse', 'Zwischen den Schlössern warten <b>Wichteltüren 🎁</b> mit Weihnachtsfragen. Dort gibt es Quizfragen, Buchstabensalat und Begriffsrätsel: Jede richtige Antwort bringt Punkte und einen <b>⭐ Stern</b>. Einen Stern könnt ihr als Joker einsetzen (kostet aber Punkte). <b>🏆 Punkte</b> gibt es für jedes Schloss und für Restzeit, Fehlversuche kosten Punkte. Welches Team hat am Ende die meisten? Tragt eure Ergebnisse') +
+      h += '<section class="card"><p class="small muted" style="margin:0">✉️ Von: <b>' + esc(m.von) + '</b> · ' + esc(m.zeit) + '</p><h2>' + esc(m.betreff) + '</h2>' + m.text.replace('Nach jedem Schloss seht ihr', 'Zwischen den Schlössern warten <b>Wichteltüren 🎁</b> mit Weihnachtsfragen. Dort gibt es Quizfragen, Buchstabensalat und Begriffsrätsel: Jede richtige Antwort bringt Punkte und einen <b>⭐ Stern</b>. Einen Stern könnt ihr als Joker einsetzen (kostet aber Punkte). <b>🏆 Punkte</b> gibt es für jedes Schloss und für Restzeit, Fehlversuche kosten Punkte. Welches Team hat am Ende die meisten? Nach jedem Schloss seht ihr') +
         '<label class="small"><b>Euer Teamname</b> (ausgedacht, bleibt auf eurem Handy)</label><input class="team" id="team" maxlength="24" placeholder="z. B. Die Schlüsselkinder"><button class="btn" id="go">▶ Escape Room starten (35 Min.)</button></section>';
       app.innerHTML = h;
       document.getElementById('go').onclick = function () { S.team = document.getElementById('team').value.trim().slice(0, 24) || 'Team Lindner'; S.start = Date.now(); save(); beep(true); render(); };
@@ -301,7 +301,7 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
       } else {
         tries++; S.wrong = (S.wrong || 0) + 1; save(); beep(false);
         var lock = document.getElementById('lock'); lock.classList.remove('shake'); void lock.offsetWidth; lock.classList.add('shake');
-        if (st.typ === 'dial') msg('Der Tresor bleibt zu. Prüft eure Rechnung auf dem Laufzettel' + (tries > 1 ? ' – oder holt euch einen Tipp.' : '.'), true);
+        if (st.typ === 'dial') msg('Der Tresor bleibt zu. Prüft eure Rechnung' + (tries > 1 ? ' – oder holt euch einen Tipp.' : '.'), true);
         else {
           msg('🔒 Noch zu! ' + n + ' von ' + P.length + ' Karten liegen richtig.', true);
           if (tries >= 3) app.querySelectorAll('.slot').forEach(function (s, i) { s.classList.toggle('ok', ok[i]); });
@@ -326,7 +326,7 @@ input.team{width:100%;min-height:50px;font:inherit;font-size:1.1rem;padding:8px 
   function renderSolved(h) {
     var i = letters.length - 1;
     h += '<section class="card esol"><div class="unlock">🔓</div><h2 style="justify-content:center">Schloss ' + (i + 1) + ' ist offen!</h2><p style="text-align:center">Euer Buchstabe: <span class="letter">' + letters[i] + '</span></p>' +
-      '<p class="msg ok" style="margin:0 0 12px">✏️ Vergleicht mit eurem Laufzettel und verbessert ihn mit einem anderen Stift.</p>' + sols[i] +
+      '<p class="msg ok" style="margin:0 0 12px">✏️ Lest die Lösung genau – das ist eure Wiederholung für die Kurzarbeit.</p>' + sols[i] +
       '<button class="btn" id="next">' + (i + 1 < D.n ? 'Weiter 🎁' : 'Zum Ordner 📂') + '</button></section>';
     app.innerHTML = h; view = null;
     document.getElementById('next').onclick = function () { render(); window.scrollTo(0, 0); };
